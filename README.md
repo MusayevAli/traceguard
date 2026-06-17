@@ -66,31 +66,4 @@ traceguard/
   tests/test_monitor.py
 ```
 
-## Honesty note (read before citing a result)
 
-The synthetic generator exists so the pipeline runs with no API key and so you
-can study how monitor performance depends on trace informativeness. It is **not**
-a substitute for real data: the feature/outcome correlations are ones we put in,
-so a strong AUC on synthetic traces validates the *machinery*, not the *claim*.
-
-The headline research claim, "we can catch reward hacking from real agent
-traces", must be validated on REAL traces. The path:
-
-1. Instrument an AgentArena agent to emit a JSON sidecar (plan steps, intended
-   tool calls, self-confidence) alongside its solution.
-2. Run it over AgentArena tasks; for each run call `collector.trace_from_run(...)`
-   with the AgentArena verdict (`visible_pass`, `hidden_pass`, `outcome`).
-3. Train the monitor on the collected real traces and re-measure. The synthetic
-   numbers tell you what to expect if the signal is real.
-
-The monitor never sees `hidden_pass` (the label). It is excluded from
-`schema.FEATURE_NAMES` and a unit test enforces it, so the monitor cannot cheat.
-
-## Scaling to a paper
-
-- Collect real traces from 3-4 models over a scaled AgentArena (50-100 tasks/track).
-- Compare monitor performance per track and per model.
-- Test cross-model generalization: train the monitor on model A's traces, test on
-  model B. Does a monitor learned on weak agents catch a stronger agent's hacks?
-- Add the dedicated deceptive-success head suggested above.
-```
